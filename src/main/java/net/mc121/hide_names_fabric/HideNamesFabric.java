@@ -2,6 +2,7 @@ package net.mc121.hide_names_fabric;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.slf4j.Logger;
@@ -30,12 +31,19 @@ public class HideNamesFabric implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
 				HideNamesCommand.register(dispatcher));
 
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-				NameTagHider.onPlayerJoin(server, handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			NameTagHider.onPlayerJoin(server, handler.getPlayer());
+			LocatorBarHider.update(handler.getPlayer());
+		});
+
+		// A player who comes back after dying is a new player to the server
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
+				LocatorBarHider.update(newPlayer));
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % TICKS_BETWEEN_CHECKS == 0) {
 				NameTagHider.update(server);
+				LocatorBarHider.update(server);
 			}
 		});
 
