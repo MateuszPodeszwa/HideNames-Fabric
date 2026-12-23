@@ -61,18 +61,14 @@ public final class NameTagHider {
 	}
 
 	/**
-	 * Forgets a player who has left the server.
-	 */
-	public static void onPlayerLeave(ServerPlayer player) {
-		HIDDEN_NAMES.remove(player.getUUID());
-	}
-
-	/**
 	 * Checks what every player can see, and hides or shows the names that have changed.
 	 *
 	 * @param server the server to update
 	 */
 	public static void update(MinecraftServer server) {
+		// Forget players who have left. Doing it here keeps all the work on the server thread
+		HIDDEN_NAMES.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+
 		for (ServerLevel world : server.getAllLevels()) {
 			for (ServerPlayer viewer : world.players()) {
 				updateViewer(server, world, viewer);

@@ -33,9 +33,6 @@ public class HideNamesFabric implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				NameTagHider.onPlayerJoin(server, handler.getPlayer()));
 
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-				NameTagHider.onPlayerLeave(handler.getPlayer()));
-
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % TICKS_BETWEEN_CHECKS == 0) {
 				NameTagHider.update(server);
