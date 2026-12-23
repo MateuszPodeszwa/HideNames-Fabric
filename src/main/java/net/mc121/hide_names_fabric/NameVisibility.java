@@ -35,11 +35,14 @@ public final class NameVisibility {
 			return false;
 		}
 
+		// In sight and look mode a player can hide their own name by holding shift
+		boolean isHiding = target.isSneaking();
+
 		return switch (settings.getMode()) {
 			// In hidden mode only players picked by an admin get this far
 			case HIDDEN, NORMAL -> true;
-			case SIGHT -> isNothingBetween(world, viewer, target);
-			case LOOK -> isLookingAt(viewer, target) && isNothingBetween(world, viewer, target);
+			case SIGHT -> !isHiding && isNothingBetween(world, viewer, target);
+			case LOOK -> !isHiding && isLookingAt(viewer, target) && isNothingBetween(world, viewer, target);
 		};
 	}
 

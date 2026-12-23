@@ -21,6 +21,8 @@ An admin picks one mode for the whole server.
 
 Glass, plants and water all count as being in the way. No name can be seen from further away than the distance limit, which is 40 blocks unless an admin changes it.
 
+In the sight and look modes, players can hide their own name by holding shift. Everyone can still see the player. This does nothing in the other two modes.
+
 The server checks this four times a second, so a name can appear or go away up to a quarter of a second late. `NameVisibility` decides who can see a name, and `NameTagHider` only sends a message when something has changed.
 
 ## Players in a real team
