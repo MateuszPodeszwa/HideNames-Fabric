@@ -1,7 +1,6 @@
 package net.mc121.hide_names_fabric;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.command.argument.EntityArgumentType;
@@ -40,19 +39,17 @@ public final class HideNamesCommand {
 				.requires(isAdmin)
 				.then(CommandManager.literal("toggle")
 						.then(CommandManager.literal("all")
-								.then(CommandManager.argument("hidden", BoolArgumentType.bool())
-										.executes(HideNamesCommand::toggleAll)))
+								.then(CommandManager.literal("true").executes(context -> toggleAll(context, true)))
+								.then(CommandManager.literal("false").executes(context -> toggleAll(context, false))))
 						.then(CommandManager.argument("players", EntityArgumentType.players())
-								.then(CommandManager.argument("hidden", BoolArgumentType.bool())
-										.executes(HideNamesCommand::togglePlayers)))));
+								.then(CommandManager.literal("true").executes(context -> togglePlayers(context, true)))
+								.then(CommandManager.literal("false").executes(context -> togglePlayers(context, false))))));
 	}
 
 	/**
 	 * Hides or shows the names of everyone.
 	 */
-	private static int toggleAll(CommandContext<ServerCommandSource> context) {
-		boolean hidden = BoolArgumentType.getBool(context, "hidden");
-
+	private static int toggleAll(CommandContext<ServerCommandSource> context, boolean hidden) {
 		HideNamesSettings.get().setAll(hidden);
 		NameTagHider.refresh(context.getSource().getServer());
 
@@ -63,8 +60,7 @@ public final class HideNamesCommand {
 	/**
 	 * Hides or shows the names of the chosen players.
 	 */
-	private static int togglePlayers(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		boolean hidden = BoolArgumentType.getBool(context, "hidden");
+	private static int togglePlayers(CommandContext<ServerCommandSource> context, boolean hidden) throws CommandSyntaxException {
 		Collection<ServerPlayerEntity> players = EntityArgumentType.getPlayers(context, "players");
 
 		for (ServerPlayerEntity player : players) {
