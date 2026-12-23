@@ -23,6 +23,7 @@ import java.util.function.Predicate;
  * /hidenames toggle Steve false
  * /hidenames mode sight
  * /hidenames distance 40
+ * /hidenames locator true
  * </pre>
  *
  * @author Mateusz Podeszwa
@@ -44,6 +45,14 @@ public final class HideNamesCommand {
 		for (NameMode mode : NameMode.values()) {
 			modes.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
 					.executes(context -> setMode(context, mode)));
+		}
+
+		if (LocatorBarHider.hasLocatorBar()) {
+			dispatcher.register(Commands.literal("hidenames")
+					.requires(isAdmin)
+					.then(Commands.literal("locator")
+							.then(Commands.literal("true").executes(context -> setLocatorBar(context, true)))
+							.then(Commands.literal("false").executes(context -> setLocatorBar(context, false)))));
 		}
 
 		dispatcher.register(Commands.literal("hidenames")
@@ -84,6 +93,19 @@ public final class HideNamesCommand {
 
 		sendMessage(context, "Player names can now be seen from up to " + blocks + " blocks away");
 		return blocks;
+	}
+
+	/**
+	 * Turns the normal locator bar on or off.
+	 */
+	private static int setLocatorBar(CommandContext<CommandSourceStack> context, boolean normal) {
+		HideNamesSettings.get().setNormalLocatorBar(normal);
+		LocatorBarHider.update(context.getSource().getServer());
+
+		sendMessage(context, normal
+				? "The locator bar now shows players like in the normal game"
+				: "The locator bar no longer shows players with hidden names");
+		return 1;
 	}
 
 	/**

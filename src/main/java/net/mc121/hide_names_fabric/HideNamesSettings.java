@@ -34,6 +34,7 @@ public final class HideNamesSettings {
 
 	private NameMode mode = NameMode.HIDDEN;
 	private int maxDistance = DEFAULT_DISTANCE;
+	private boolean normalLocatorBar = false;
 	private Set<UUID> exceptions = new HashSet<>();
 
 	private HideNamesSettings() {
@@ -100,6 +101,22 @@ public final class HideNamesSettings {
 			return !hiddenForAll;
 		}
 		return hiddenForAll;
+	}
+
+	/**
+	 * Checks if a player can show on the locator bar. The bar would give away players with a
+	 * hidden name, so only the normal mode shows them unless an admin has turned the bar on.
+	 */
+	public boolean isOnLocatorBar(UUID player) {
+		return normalLocatorBar || (mode == NameMode.NORMAL && !isHidden(player));
+	}
+
+	/**
+	 * Changes if the locator bar works like in the normal game.
+	 */
+	public void setNormalLocatorBar(boolean normal) {
+		normalLocatorBar = normal;
+		save();
 	}
 
 	/**
