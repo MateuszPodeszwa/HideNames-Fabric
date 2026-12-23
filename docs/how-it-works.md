@@ -6,11 +6,28 @@ Minecraft can hide a name tag if the player is in a team that hides names. The m
 
 ## Players without a team
 
-When a player joins, the server tells every game about a hidden team and puts the players in it. This team is never added to the real scoreboard, so nothing is saved in the world. The code is in `NameTagHider`.
+When a player joins, the server tells their game about a hidden team and puts the other players in it. This team is never added to the real scoreboard, so nothing is saved in the world. The code is in `NameTagHider`.
+
+Each player gets their own version of the hidden team. This is how one player can see a name while another player cannot.
+
+## Modes
+
+An admin picks one mode for the whole server.
+
+| Mode | When a name can be seen |
+|---|---|
+| `hidden` | Never |
+| `normal` | Like in the normal game |
+| `sight` | When nothing is in the way |
+| `look` | When nothing is in the way and you look straight at the player |
+
+Glass, plants and water all count as being in the way. No name can be seen from further away than the distance limit, which is 40 blocks unless an admin changes it.
+
+The server checks this four times a second, so a name can appear or go away up to a quarter of a second late. `NameVisibility` decides who can see a name, and `NameTagHider` only sends a message when something has changed.
 
 ## Players in a real team
 
-A player can only be in one team at a time, so these players stay in their own team. The server tells every game that the team hides names. The setting saved on the server does not change. The code is in `TeamParametersMixin`.
+A player can only be in one team at a time, so these players stay in their own team. The server tells every game that the team hides names, unless the mode is normal. The setting saved on the server does not change. The code is in `TeamParametersMixin`.
 
 When a player leaves a team, or the team is deleted, they go back to the hidden team. The code is in `ServerScoreboardMixin`.
 
@@ -18,12 +35,13 @@ When a player leaves a team, or the team is deleted, they go back to the hidden 
 
 `HideNamesCommand` adds `/hidenames`. Anyone who can use the Minecraft `/team` command can use it. The choices are kept by `HideNamesSettings` in `config/hide-names-fabric.json`. If this file is missing or broken, all names are hidden.
 
-After each change, `NameTagHider` sends the teams to everyone again so the names change straight away. If all names are set to visible, real teams go back to their own setting.
+Names change straight away after a command. In normal mode, real teams go back to their own setting.
 
 ## Known limits
 
 - One player in a real team cannot be shown or hidden alone, because the setting belongs to the whole team.
-
+- Players in a real team always have a hidden name in the sight and look modes. In normal mode the distance limit does not apply to them.
+- The locator bar in Minecraft 1.21.6 and newer still shows where players are. The mod only changes names.
 - A named mob in a real team has its name hidden too.
 - Mods that send their own team messages to players may show names again.
 - Names in chat and in the player list are still shown.

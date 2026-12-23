@@ -15,8 +15,9 @@ import java.util.UUID;
 /**
  * Remembers whose name is hidden and saves it in the config folder.
  *
- * <p>There is one setting for everyone and a list of players who use the opposite.
- * For example, if all names are hidden, the players in the list have a visible name.
+ * <p>There is one mode for everyone and a list of players who are treated differently.
+ * In hidden mode the players in the list have a visible name. In every other mode the
+ * players in the list have a hidden name.
  *
  * @author Mateusz Podeszwa
  * @see HideNamesCommand
@@ -25,9 +26,14 @@ public final class HideNamesSettings {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("hide-names-fabric.json");
 
+	// Minecraft never draws names further away than this
+	public static final int LARGEST_DISTANCE = 64;
+	private static final int DEFAULT_DISTANCE = 40;
+
 	private static HideNamesSettings current = new HideNamesSettings();
 
-	private boolean hideAll = true;
+	private NameMode mode = NameMode.HIDDEN;
+	private int maxDistance = DEFAULT_DISTANCE;
 	private Set<UUID> exceptions = new HashSet<>();
 
 	private HideNamesSettings() {
@@ -53,8 +59,10 @@ public final class HideNamesSettings {
 		try {
 			HideNamesSettings saved = GSON.fromJson(Files.readString(FILE), HideNamesSettings.class);
 
-			if (saved != null && saved.exceptions != null) {
+			if (saved != null && saved.isValid()) {
 				current = saved;
+			} else {
+				HideNamesFabric.LOGGER.error("The settings in {} are not right, so all names are hidden", FILE);
 			}
 		} catch (IOException | JsonParseException e) {
 			HideNamesFabric.LOGGER.error("Could not read {}, so all names are hidden", FILE, e);
@@ -62,28 +70,52 @@ public final class HideNamesSettings {
 	}
 
 	/**
-	 * Checks if names are hidden for everyone.
+	 * Checks that someone did not break the settings when editing the file.
 	 */
-	public boolean isHideAll() {
-		return hideAll;
+	private boolean isValid() {
+		return mode != null && exceptions != null && maxDistance >= 1 && maxDistance <= LARGEST_DISTANCE;
 	}
 
 	/**
-	 * Checks if the name of one player is hidden.
+	 * Gets the mode used for everyone.
+	 */
+	public NameMode getMode() {
+		return mode;
+	}
+
+	/**
+	 * Gets how far away a name can be seen, in blocks.
+	 */
+	public int getMaxDistance() {
+		return maxDistance;
+	}
+
+	/**
+	 * Checks if the name of one player is hidden from everyone, no matter where they are.
 	 */
 	public boolean isHidden(UUID player) {
+		boolean hiddenForAll = mode == NameMode.HIDDEN;
+
 		if (exceptions.contains(player)) {
-			return !hideAll;
+			return !hiddenForAll;
 		}
-		return hideAll;
+		return hiddenForAll;
 	}
 
 	/**
-	 * Hides or shows every name. This also clears the choices made for single players.
+	 * Changes the mode for everyone. This also clears the choices made for single players.
 	 */
-	public void setAll(boolean hidden) {
-		hideAll = hidden;
+	public void setMode(NameMode newMode) {
+		mode = newMode;
 		exceptions.clear();
+		save();
+	}
+
+	/**
+	 * Changes how far away a name can be seen, in blocks.
+	 */
+	public void setMaxDistance(int blocks) {
+		maxDistance = blocks;
 		save();
 	}
 
@@ -91,7 +123,7 @@ public final class HideNamesSettings {
 	 * Hides or shows the name of one player.
 	 */
 	public void setPlayer(UUID player, boolean hidden) {
-		if (hidden == hideAll) {
+		if (hidden == (mode == NameMode.HIDDEN)) {
 			exceptions.remove(player);
 		} else {
 			exceptions.add(player);

@@ -1,6 +1,8 @@
 package net.mc121.hide_names_fabric;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -10,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collection;
+import java.util.Locale;
 import java.util.function.Predicate;
 
 /**
@@ -18,6 +21,8 @@ import java.util.function.Predicate;
  * <pre>
  * /hidenames toggle all true
  * /hidenames toggle Steve false
+ * /hidenames mode sight
+ * /hidenames distance 40
  * </pre>
  *
  * @author Mateusz Podeszwa
@@ -35,26 +40,50 @@ public final class HideNamesCommand {
 		// admins is not the same in every Minecraft version, but this is.
 		Predicate<CommandSourceStack> isAdmin = dispatcher.getRoot().getChild("team").getRequirement();
 
+		LiteralArgumentBuilder<CommandSourceStack> modes = Commands.literal("mode");
+		for (NameMode mode : NameMode.values()) {
+			modes.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
+					.executes(context -> setMode(context, mode)));
+		}
+
 		dispatcher.register(Commands.literal("hidenames")
 				.requires(isAdmin)
+				.then(modes)
+				.then(Commands.literal("distance")
+						.then(Commands.argument("blocks", IntegerArgumentType.integer(1, HideNamesSettings.LARGEST_DISTANCE))
+								.executes(HideNamesCommand::setDistance)))
 				.then(Commands.literal("toggle")
 						.then(Commands.literal("all")
-								.then(Commands.literal("true").executes(context -> toggleAll(context, true)))
-								.then(Commands.literal("false").executes(context -> toggleAll(context, false))))
+								.then(Commands.literal("true").executes(context -> setMode(context, NameMode.HIDDEN)))
+								.then(Commands.literal("false").executes(context -> setMode(context, NameMode.NORMAL))))
 						.then(Commands.argument("players", EntityArgument.players())
 								.then(Commands.literal("true").executes(context -> togglePlayers(context, true)))
 								.then(Commands.literal("false").executes(context -> togglePlayers(context, false))))));
 	}
 
 	/**
-	 * Hides or shows the names of everyone.
+	 * Changes how the names of everyone are treated.
 	 */
-	private static int toggleAll(CommandContext<CommandSourceStack> context, boolean hidden) {
-		HideNamesSettings.get().setAll(hidden);
-		NameTagHider.refresh(context.getSource().getServer());
+	private static int setMode(CommandContext<CommandSourceStack> context, NameMode mode) {
+		HideNamesSettings.get().setMode(mode);
+		NameTagHider.update(context.getSource().getServer());
+		NameTagHider.updateRealTeams(context.getSource().getServer());
 
-		sendMessage(context, hidden ? "All player names are now hidden" : "All player names are now visible");
+		sendMessage(context, mode.getMessage());
 		return 1;
+	}
+
+	/**
+	 * Changes how far away names can be seen.
+	 */
+	private static int setDistance(CommandContext<CommandSourceStack> context) {
+		int blocks = IntegerArgumentType.getInteger(context, "blocks");
+
+		HideNamesSettings.get().setMaxDistance(blocks);
+		NameTagHider.update(context.getSource().getServer());
+
+		sendMessage(context, "Player names can now be seen from up to " + blocks + " blocks away");
+		return blocks;
 	}
 
 	/**
@@ -74,7 +103,7 @@ public final class HideNamesCommand {
 			}
 		}
 
-		NameTagHider.refresh(context.getSource().getServer());
+		NameTagHider.update(context.getSource().getServer());
 		return players.size();
 	}
 
