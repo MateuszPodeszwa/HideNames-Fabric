@@ -29,6 +29,14 @@ A player can only be in one team at a time, so these players stay in their own t
 
 When a player leaves a team, or the team is deleted, they go back to the hidden team. The code is in `ServerScoreboardMixin`.
 
+## The locator bar
+
+Minecraft 1.21.6 and newer has a bar that shows where other players are. It would give away players with a hidden name, so a player only shows there in normal mode, and only if their own name is not hidden. `/hidenames locator true` turns the normal bar back on for everyone.
+
+Minecraft has a value for how far away a player shows on the bar, and `LocatorBarHider` turns it down to zero. This change is never saved in the world.
+
+A normal compass never points to players, so the mod does not change it.
+
 ## The command
 
 `HideNamesCommand` adds `/hidenames`. Anyone who can use the Minecraft `/team` command can use it. The choices are kept by `HideNamesSettings` in `config/hide-names-fabric.json`. If this file is missing or broken, all names are hidden.
@@ -39,7 +47,7 @@ Names change straight away after a command. In normal mode, real teams go back t
 
 - One player in a real team cannot be shown or hidden alone, because the setting belongs to the whole team.
 - Players in a real team always have a hidden name in the sight and look modes. In normal mode the distance limit does not apply to them.
-- The locator bar in Minecraft 1.21.6 and newer still shows where players are. The mod only changes names.
+- The distance limit does not change the locator bar.
 - A named mob in a real team has its name hidden too.
 - Mods that send their own team messages to players may show names again.
 - Names in chat and in the player list are still shown.
