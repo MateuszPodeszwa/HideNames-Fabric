@@ -1,58 +1,107 @@
+# Hide Names
 
----
+Hide Names is a Fabric mod that hides the name tags above players. It is made for games like hide and seek, where a name tag would give you away.
 
-**Why I'm Pausing My Minecraft Mod**
+Only the server, or the player who opens a LAN world, needs the mod and [Fabric API](https://modrinth.com/mod/fabric-api). Players can join with a normal Minecraft client.
 
-To fully understand my motivation, you need a little context. I’ve always been a huge Minecraft fan, and I finally found the courage to start modding when I began university in 2024. My first module was in Java, which was perfect—I could study for school while working on my passion project.
+## Where does it work?
 
-But things have changed. My university course has moved on to C#, and honestly, I prefer it. The workload is getting intense, and I can’t split my focus between Java and C# without burning out or getting confused. I want to be great at what I do, and right now, that means dedicating 100% of my attention to C#.
+| Where you play | Does it work? | Who needs the mod? |
+|---|---|---|
+| Dedicated server | Yes | Only the server |
+| LAN world | Yes | Only the player who opens the world |
+| Single player | It loads, but there are no other players to hide | You |
 
-I still love modding, and I will definitely finish this project with all the planned features in the future. But for now, I’m putting it on the shelf until around 2027/2028. Unless my professors suddenly switch us back to Java (which I hope they don’t, because C# is great), I’m staying focused on .NET.
+On LAN, the world must have cheats turned on before the host can use the commands.
 
----
+## Which file do I need?
 
-# The <u>**Hide Names**</u> Fabric Mod (1.21)
+Pick the file that ends with the right number for your Minecraft version.
 
-The **Hide Names** is a simple Fabric mod for Minecraft 1.21 to 1.21.11 that removes player name tags. This allows you to enjoy games like hide-and-seek with your friends on servers or LAN without visible player tags.
+| Minecraft version | File ends with | Java | Branch |
+|---|---|---|---|
+| 1.21 to 1.21.11 | `+1.21` | 21 | `1.21` |
+| 26.1 to 26.3 | `+26.1` | 25 | `26.1` |
+| 26.4 to 26.4.1 | `+26.4` | 25 | `26.4` |
 
-Only the server needs this mod and Fabric API. Players can join with a normal Minecraft client. On LAN, only the player who opens the world needs the mod.
+## Install on a server
 
-This mod does not affect compasses, maps, or other tracking-related items. **Only player name tags are removed.**
+1. Set up a [Fabric server](https://fabricmc.net/use/server/).
+2. Download Hide Names from [Modrinth](https://modrinth.com/mod/hide-names-fabric) or from the [releases page](https://github.com/MateuszPodeszwa/HideNames-Fabric/releases).
+3. Put Hide Names and Fabric API in the `mods` folder of the server.
+4. Start the server. All names are hidden at first.
+
+Players who still have version 1.0.0 in their own game can remove it.
 
 ## Commands
 
-All names are hidden at first. Admins can change this while the server is running. The choice is saved and stays after a restart.
-
 | Command | What it does |
 |---|---|
-| `/hidenames toggle all true` | Hides every name |
-| `/hidenames toggle all false` | Shows every name |
-| `/hidenames toggle Steve true` | Hides the name of one player |
-| `/hidenames toggle Steve false` | Shows the name of one player |
+| `/hidenames mode hidden` | Hides every name. This is the mode at first |
+| `/hidenames mode normal` | Shows names like in the normal game |
+| `/hidenames mode sight` | Shows a name only when nothing is in the way |
+| `/hidenames mode look` | Shows a name only when nothing is in the way and you look straight at the player |
+| `/hidenames distance 40` | Sets how far away names can be seen, from 1 to 64 blocks |
+| `/hidenames toggle Steve true` | Hides the name of one player who is online |
+| `/hidenames toggle Steve false` | Stops hiding the name of one player who is online |
+| `/hidenames toggle all true` | The same as hidden mode |
+| `/hidenames toggle all false` | The same as normal mode |
+| `/hidenames locator true` | Turns the normal locator bar back on |
+| `/hidenames locator false` | Keeps players with a hidden name off the locator bar |
 
-Using `all` also clears the choices made for single players.
+Anyone who can use the Minecraft `/team` command can use these. Choices are saved and stay after a restart. Changing the mode also clears the choices made for single players. The locator commands need Minecraft 1.21.6 or newer.
 
----
+## Good to know
 
-## Mod Download Instructions
+- In sight and look mode, players can hide their own name by holding shift. Everyone can still see the player.
+- Glass, plants and water count as being in the way.
+- Names can be seen from up to 40 blocks away unless an admin changes it. This also applies in normal mode.
+- Players only show on the locator bar in normal mode, unless an admin turns the normal bar back on.
+- Players in a team are treated the same as everyone else.
+- Names in chat and in the player list are still shown.
+- Normal compasses and maps are not changed.
 
-1. Download directly from GitHub. To do so, locate **releases** section, and select the very top one. For example: HideNames-Fabric-1.21-alpha-1.0.jar. 
-2. Download from https://modrinth.com/mod/hide-names-fabric
+## Working with other mods
 
-## Developer Download Instructions
-1. Clone the repository using git clone or by any other means.
-2. Ensure you have the **JDK 21** installed.
-3. Ensure your IDE and project are set up for **Java 21**.
-4. You do not need to install Gradle. The project downloads the right version by itself.
-5. If there is .gradle, .idea or build folders in the root directory, delete them.
+The mod has not been tested together with other mods yet. This is what to expect from the way it works.
 
----
+- Mods that add blocks, items, mobs or world generation should work as normal, because the mod only changes player names and the locator bar.
+- Minecraft teams work, and so do data packs that use them. The mod never changes a real team.
+- Server mods that also change name tags, or send their own team messages to players, may show a hidden name again.
+- Mods that players install in their own game are not controlled by the server. A minimap that shows players, or a mod that draws its own name tags, can still give someone away.
+- Forge and NeoForge are not supported.
 
-In the case of any issues, please try to follow these steps:
-- Before you do anything, double check Java version. It should be **Java 21**. If you are using **IntelliJ IDEA**, in the project view select ``Ctrl+Shift+Alt+S``.
-- Check Run/Debug Configuration if it is set to **Java 21**, `-cp Hide-Names-Fabric-1.21.main` with class `net.fabricmc.devlaunchinjector.Main`.
+If you find a mod that does not work with Hide Names, please open an [issue](https://github.com/MateuszPodeszwa/HideNames-Fabric/issues).
 
-To learn how the mod works and how to test it, read [How it works](docs/how-it-works.md). All changes are listed in the [changelog](CHANGELOG.md).
+These are the Fabric API versions it was tested with.
+
+| Minecraft | Fabric API used in testing |
+|---|---|
+| 1.21 | `0.102.0+1.21` |
+| 1.21.1 | `0.116.19+1.21.1` |
+| 1.21.2 | `0.106.1+1.21.2` |
+| 1.21.3 | `0.114.1+1.21.3` |
+| 1.21.4 | `0.119.4+1.21.4` |
+| 1.21.5 | `0.128.2+1.21.5` |
+| 1.21.6 | `0.128.2+1.21.6` |
+| 1.21.7 | `0.129.0+1.21.7` |
+| 1.21.8 | `0.136.1+1.21.8` |
+| 1.21.9 | `0.134.1+1.21.9` |
+| 1.21.10 | `0.138.4+1.21.10` |
+| 1.21.11 | `0.141.7+1.21.11` |
+| 26.1, 26.1.1 and 26.1.2 | `0.155.5+26.1.2` |
+| 26.2 | `0.161.2+26.2` |
+| 26.3 | `0.170.0+26.3` |
+| 26.4 and 26.4.1 | `0.170.1+26.4.1` |
+
+## For developers
+
+1. Clone the repository and switch to the branch for your Minecraft version.
+2. Install the Java version from the table above.
+3. Run `./gradlew build`. You do not need to install Gradle.
+4. The finished file is in `build/libs`.
+
+To learn how the mod works, read [How it works](docs/how-it-works.md). All changes are in the [changelog](CHANGELOG.md).
 
 ## Error Troubleshooting
 
@@ -85,77 +134,15 @@ dev-launch-injector in pass-through mode, missing or unreadable config file
   - Delete the loom-cache folder. 
   - Rebuild your project using Gradle to regenerate the cache.
 
+## Status
 
+Version 1.1.0 is a beta. It works as intended, but you may still run into a problem now and then. There are no plans for Forge or for Minecraft versions older than 1.21.
 
-## ⚠️ Mod Status: Under Construction (Alpha)
+## Contact and support
 
-This mod is currently under development and is in an **alpha state**.  
-You may download and test it, but please note that it might be unstable, and I hold no responsibility for any issues.
+- [GitHub Issues](https://github.com/MateuszPodeszwa/HideNames-Fabric/issues) is the best place for bugs and ideas
+- [Patreon](https://www.patreon.com/c/mateuszpodeszwa) if you want to support the mod
 
-### Current Version
-- **Version:** `alpha-1.0`
-- **Status:** `Works as Intended` - The mod works perfectly fine, I am still looking for adding new features such as: command toggle for server admins, friend/team lists which will allow team members to see each other. And thus the alpha badge.
+## Licence
 
-### Port to Forge
-NO
-
-### Port to older / newer versions
-YES.
-
-My plan encompasses versions from 1.20 up to whatever the newest version is available. 
-<br />
-_Why? - Because there are similar mods for versions 1.19 and lower._
-
----
-
-## 📌 Development Progress
-
-This is my first Fabric API-based project, and I'm actively learning. Development progress might be slower during this initial phase.
-
----
-
-## 📬 Contact and Support
-
-Feel free to reach out through:
-
-- [GitHub Issues](https://github.com/MateuszPodeszwa/Hide-Names-Fabric-Mod-1.21/issues) *(recommended)*
-- Direct message via GitHub
-- [Patreon](https://www.patreon.com/c/mateuszpodeszwa) *(Support me!)*
-
-Your feedback and contributions are welcome!
-
----
-
-## 🌳 Branch Naming Convention
-
-Branches should follow the naming pattern:
-
-```
-purpose_API-version
-```
-
-**Example:**
-
-For a mod built for Minecraft 1.20.4 using Fabric API, designed to implement a bucket system:
-
-```
-bucket-system_Fabric-1.20.4
-```
-
-## 📬 JAR Naming Convention
-
-Mod files should follow the naming pattern:
-
-```
-name-modloaderapi-MCversion-state-fileVersion
-```
-
-**Example:**
-
-For a mod built for Minecraft 1.20.4 using Fabric API, designed to implement a bucket system in the alpha state:
-
-```
-BucketReworked-Fabric-1.20.4-alpha-1.0
-```
-
----
+Hide Names uses the [MIT licence](LICENSE).

@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-Not released yet.
+This version is a beta.
 
 - The mod now works on the server. Players no longer need to install it.
 - One file now works on Minecraft 1.21 to 1.21.11.
