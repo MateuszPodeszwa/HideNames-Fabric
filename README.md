@@ -13,7 +13,9 @@ I still love modding, and I will definitely finish this project with all the pla
 
 # The <u>**Hide Names**</u> Fabric Mod (1.21)
 
-The **Hide Names** is a simple Fabric mod for Minecraft version 1.21 that removes player name tags. This allows you to enjoy games like hide-and-seek with your friends on servers or LAN without visible player tags.
+The **Hide Names** is a simple Fabric mod for Minecraft 1.21 to 1.21.11 that removes player name tags. This allows you to enjoy games like hide-and-seek with your friends on servers or LAN without visible player tags.
+
+Only the server needs this mod and Fabric API. Players can join with a normal Minecraft client. On LAN, only the player who opens the world needs the mod.
 
 This mod does not affect compasses, maps, or other tracking-related items. **Only player name tags are removed.**
 
@@ -26,16 +28,18 @@ This mod does not affect compasses, maps, or other tracking-related items. **Onl
 
 ## Developer Download Instructions
 1. Clone the repository using git clone or by any other means.
-2. Ensure you have the **JDK 24** installed.
-3. Ensure your IDE and project are set up for **Java 24**.
-4. Ensure you have Gradle **8.14** installed.
+2. Ensure you have the **JDK 21** installed.
+3. Ensure your IDE and project are set up for **Java 21**.
+4. You do not need to install Gradle. The project downloads the right version by itself.
 5. If there is .gradle, .idea or build folders in the root directory, delete them.
 
 ---
 
 In the case of any issues, please try to follow these steps:
-- Before you do anything, double check Java version. It should be **Java 24** for the Gradle version **8.14**. If you are using **IntelliJ IDEA**, in the project view select ``Ctrl+Shift+Alt+S``.
-- Check Run/Debug Configuration if it is set to **Java 24**, `-cp Hide-Names-Fabric-1.21.main` with class `net.fabricmc.devlaunchinjector.Main`.
+- Before you do anything, double check Java version. It should be **Java 21**. If you are using **IntelliJ IDEA**, in the project view select ``Ctrl+Shift+Alt+S``.
+- Check Run/Debug Configuration if it is set to **Java 21**, `-cp Hide-Names-Fabric-1.21.main` with class `net.fabricmc.devlaunchinjector.Main`.
+
+To learn how the mod works and how to test it, read [How it works](docs/how-it-works.md). All changes are listed in the [changelog](CHANGELOG.md).
 
 ## Error Troubleshooting
 

@@ -3,8 +3,8 @@
 	"package": "net.mc121.hide_names_fabric.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ExampleMixin",
-		"EntityRendererMixin"
+		"SerializableTeamMixin",
+		"ServerScoreboardMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

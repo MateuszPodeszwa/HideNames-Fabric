@@ -1,26 +1,28 @@
 package net.mc121.hide_names_fabric;
 
 import net.fabricmc.api.ModInitializer;
-
-import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Starts the mod on the server.
+ *
+ * @author Mateusz Podeszwa
+ * @see NameTagHider
+ */
 public class HideNamesFabric implements ModInitializer {
 	public static final String MOD_ID = "hide-names-fabric";
-
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	/**
+	 * Asks the server to hide names each time a player joins.
+	 */
 	@Override
 	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+				NameTagHider.onPlayerJoin(server, handler.getPlayer()));
 
-		LOGGER.info("Hello Fabric world!");
-
+		LOGGER.info("Player name tags are hidden");
 	}
 }

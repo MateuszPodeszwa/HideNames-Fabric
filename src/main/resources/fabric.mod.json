@@ -3,23 +3,21 @@
 	"id": "hide-names-fabric",
 	"version": "${version}",
 	"name": "Hide Names Fabric",
-	"description": "Hides UUID",
+	"description": "Hides player name tags. Only the server needs this mod.",
 	"authors": [
 		"Mateusz Podeszwa"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://modrinth.com/mod/hide-names-fabric",
+		"sources": "https://github.com/MateuszPodeszwa/HideNames-Fabric",
+		"issues": "https://github.com/MateuszPodeszwa/HideNames-Fabric/issues"
 	},
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/hide-names-fabric/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
 			"net.mc121.hide_names_fabric.HideNamesFabric"
-		],
-		"fabric-datagen": [
-			"net.mc121.hide_names_fabric.HideNamesFabricDataGenerator"
 		]
 	},
 	"mixins": [
@@ -30,8 +28,5 @@
 		"minecraft": "~1.21",
 		"java": ">=21",
 		"fabric-api": "*"
-	},
-	"suggests": {
-		"another-mod": "*"
 	}
 }
