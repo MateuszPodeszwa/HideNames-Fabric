@@ -6,27 +6,41 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
- * Hides the names of players who are not in a team.
+ * Hides and shows the names of players who are not in a team.
  *
  * <p>Minecraft can only hide a name through a team. This class tells each player's game
  * about a team that does not exist on the server, so the real scoreboard and the
- * world save are never changed.
+ * world save are never changed. Each player gets their own version of this team, so one
+ * player can see a name that another player cannot.
  *
  * <p>Players who are in a real team are handled by
  * {@link net.mc121.hide_names_fabric.mixin.TeamParametersMixin}.
  *
  * @author Mateusz Podeszwa
+ * @see NameVisibility
  */
 public final class NameTagHider {
 	private static final String HIDDEN_TEAM_NAME = "hide-names-fabric";
+
+	// For each player online, the names that are hidden in their game. This must always match
+	// what their game knows, because it fails if told to remove a name that is not there.
+	private static final Map<UUID, Set<String>> HIDDEN_NAMES = new HashMap<>();
 
 	private NameTagHider() {
 	}
 
 	/**
 	 * Hides everyone from the new player, then hides the new player from everyone.
+	 * The next update shows the names that should be visible.
 	 *
 	 * @param server the server the player joined
 	 * @param newPlayer the player who joined
@@ -35,45 +49,73 @@ public final class NameTagHider {
 		PlayerTeam hiddenTeam = createHiddenTeam();
 
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			addIfHidden(hiddenTeam, player);
+			if (player.getTeam() == null) {
+				hiddenTeam.getPlayers().add(player.getScoreboardName());
+			}
 		}
-		addIfHidden(hiddenTeam, newPlayer);
 
-		// The new player does not know about the hidden team yet, so send all of it
+		HIDDEN_NAMES.put(newPlayer.getUUID(), new HashSet<>(hiddenTeam.getPlayers()));
 		newPlayer.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(hiddenTeam, true));
 
 		hideFromEveryone(server, newPlayer);
 	}
 
 	/**
-	 * Updates the names for everyone online. Use this after the settings change.
+	 * Forgets a player who has left the server.
+	 */
+	public static void onPlayerLeave(ServerPlayer player) {
+		HIDDEN_NAMES.remove(player.getUUID());
+	}
+
+	/**
+	 * Checks what every player can see, and hides or shows the names that have changed.
 	 *
 	 * @param server the server to update
 	 */
-	public static void refresh(MinecraftServer server) {
-		PlayerTeam hiddenTeam = createHiddenTeam();
-
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			addIfHidden(hiddenTeam, player);
+	public static void update(MinecraftServer server) {
+		for (ServerLevel world : server.getAllLevels()) {
+			for (ServerPlayer viewer : world.players()) {
+				updateViewer(server, world, viewer);
+			}
 		}
+	}
 
-		// Start again with a new hidden team, so players who are no longer hidden are taken out
-		server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createRemovePacket(hiddenTeam));
-		server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(hiddenTeam, true));
+	/**
+	 * Hides or shows the names that one player can see.
+	 */
+	private static void updateViewer(MinecraftServer server, ServerLevel world, ServerPlayer viewer) {
+		for (ServerPlayer target : server.getPlayerList().getPlayers()) {
+			if (viewer == target || target.getTeam() != null) {
+				continue;
+			}
 
+			if (NameVisibility.canSeeName(world, viewer, target)) {
+				showName(viewer, target.getScoreboardName());
+			} else {
+				hideName(viewer, target.getScoreboardName());
+			}
+		}
+	}
+
+	/**
+	 * Sends every real team again. Use this after the mode changes.
+	 *
+	 * @param server the server to update
+	 */
+	public static void updateRealTeams(MinecraftServer server) {
 		for (PlayerTeam team : server.getScoreboard().getPlayerTeams()) {
 			server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, false));
 		}
 	}
 
 	/**
-	 * Hides a player who has just left a real team. Does nothing if the player is offline,
-	 * is still in a team or should have a visible name.
+	 * Hides a player who has just left a real team. Does nothing if the player is offline
+	 * or is still in a team.
 	 *
 	 * @param server the server the player is on
 	 * @param playerName the name of the player
 	 */
-	public static void hideAgain(MinecraftServer server, String playerName) {
+	public static void onLeaveTeam(MinecraftServer server, String playerName) {
 		ServerPlayer player = server.getPlayerList().getPlayerByName(playerName);
 
 		if (player != null) {
@@ -82,12 +124,51 @@ public final class NameTagHider {
 	}
 
 	/**
-	 * Adds a player to the hidden team in the game of everyone online.
+	 * Notes that a player is now in a real team. Their game takes them out of the hidden team
+	 * by itself, because a player can only be in one team.
+	 *
+	 * @param playerName the name of the player
+	 */
+	public static void onJoinTeam(String playerName) {
+		for (Set<String> names : HIDDEN_NAMES.values()) {
+			names.remove(playerName);
+		}
+	}
+
+	/**
+	 * Hides a player from everyone online, unless the player is in a real team.
 	 */
 	private static void hideFromEveryone(MinecraftServer server, ServerPlayer player) {
-		if (shouldBeInHiddenTeam(player)) {
-			server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(
-					createHiddenTeam(), player.getScoreboardName(), ClientboundSetPlayerTeamPacket.Action.ADD));
+		if (player.getTeam() != null) {
+			return;
+		}
+
+		for (ServerPlayer viewer : server.getPlayerList().getPlayers()) {
+			hideName(viewer, player.getScoreboardName());
+		}
+	}
+
+	/**
+	 * Hides a name in the game of one player.
+	 */
+	private static void hideName(ServerPlayer viewer, String name) {
+		Set<String> names = HIDDEN_NAMES.get(viewer.getUUID());
+
+		if (names != null && names.add(name)) {
+			viewer.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(
+					createHiddenTeam(), name, ClientboundSetPlayerTeamPacket.Action.ADD));
+		}
+	}
+
+	/**
+	 * Shows a name in the game of one player.
+	 */
+	private static void showName(ServerPlayer viewer, String name) {
+		Set<String> names = HIDDEN_NAMES.get(viewer.getUUID());
+
+		if (names != null && names.remove(name)) {
+			viewer.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(
+					createHiddenTeam(), name, ClientboundSetPlayerTeamPacket.Action.REMOVE));
 		}
 	}
 
@@ -102,21 +183,5 @@ public final class NameTagHider {
 		team.setSeeFriendlyInvisibles(false);
 
 		return team;
-	}
-
-	/**
-	 * Adds a player to the hidden team if they belong there.
-	 */
-	private static void addIfHidden(PlayerTeam hiddenTeam, ServerPlayer player) {
-		if (shouldBeInHiddenTeam(player)) {
-			hiddenTeam.getPlayers().add(player.getScoreboardName());
-		}
-	}
-
-	/**
-	 * Checks if a player has a hidden name and is not in a real team.
-	 */
-	private static boolean shouldBeInHiddenTeam(ServerPlayer player) {
-		return player.getTeam() == null && HideNamesSettings.get().isHidden(player.getUUID());
 	}
 }

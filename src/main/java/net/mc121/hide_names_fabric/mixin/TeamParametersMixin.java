@@ -1,6 +1,7 @@
 package net.mc121.hide_names_fabric.mixin;
 
 import net.mc121.hide_names_fabric.HideNamesSettings;
+import net.mc121.hide_names_fabric.NameMode;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.world.scores.Team;
 import net.minecraft.world.scores.PlayerTeam;
@@ -21,7 +22,7 @@ public abstract class TeamParametersMixin {
 
 	/**
 	 * Tells players that the names in this team are never shown, unless an admin has
-	 * made all names visible.
+	 * picked the normal mode.
 	 */
 	@Redirect(
 			method = "<init>(Lnet/minecraft/world/scores/PlayerTeam;)V",
@@ -32,7 +33,7 @@ public abstract class TeamParametersMixin {
 	)
 	private static Team.Visibility hideTeamNames(PlayerTeam team) {
 		// The hidden team also goes through here and must keep its own setting
-		if (HideNamesSettings.get().isHideAll()) {
+		if (HideNamesSettings.get().getMode() != NameMode.NORMAL) {
 			return Team.Visibility.NEVER;
 		}
 		return team.getNameTagVisibility();

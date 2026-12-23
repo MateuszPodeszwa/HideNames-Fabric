@@ -10,12 +10,13 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Keeps names hidden when players leave a team or when a team is deleted.
+ * Tells the mod when players join or leave a team, or when a team is deleted.
  *
  * @author Mateusz Podeszwa
- * @see NameTagHider#hideAgain(MinecraftServer, String)
+ * @see NameTagHider#onLeaveTeam(MinecraftServer, String)
  */
 @Mixin(ServerScoreboard.class)
 public abstract class ServerScoreboardMixin {
@@ -24,11 +25,22 @@ public abstract class ServerScoreboardMixin {
 	private MinecraftServer server;
 
 	/**
+	 * Notes that a player is now in a team.
+	 */
+	@Inject(method = "addPlayerToTeam", at = @At("RETURN"))
+	private void notePlayerWhoJoinedTeam(String playerName, PlayerTeam team, CallbackInfoReturnable<Boolean> cir) {
+		// This is false if the player was not added
+		if (cir.getReturnValue()) {
+			NameTagHider.onJoinTeam(playerName);
+		}
+	}
+
+	/**
 	 * Hides a player again after they leave a team.
 	 */
 	@Inject(method = "removePlayerFromTeam", at = @At("TAIL"))
 	private void hidePlayerWhoLeftTeam(String playerName, PlayerTeam team, CallbackInfo ci) {
-		NameTagHider.hideAgain(server, playerName);
+		NameTagHider.onLeaveTeam(server, playerName);
 	}
 
 	/**
@@ -37,7 +49,7 @@ public abstract class ServerScoreboardMixin {
 	@Inject(method = "onTeamRemoved", at = @At("TAIL"))
 	private void hidePlayersOfDeletedTeam(PlayerTeam team, CallbackInfo ci) {
 		for (String playerName : team.getPlayers()) {
-			NameTagHider.hideAgain(server, playerName);
+			NameTagHider.onLeaveTeam(server, playerName);
 		}
 	}
 }

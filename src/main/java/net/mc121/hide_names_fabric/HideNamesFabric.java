@@ -2,6 +2,7 @@ package net.mc121.hide_names_fabric;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,8 +17,11 @@ public class HideNamesFabric implements ModInitializer {
 	public static final String MOD_ID = "hide-names-fabric";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	// Names are checked four times a second, which is quick enough and light on the server
+	private static final int TICKS_BETWEEN_CHECKS = 5;
+
 	/**
-	 * Loads the settings, adds the command and hides names each time a player joins.
+	 * Loads the settings, adds the command and starts watching the players.
 	 */
 	@Override
 	public void onInitialize() {
@@ -28,6 +32,15 @@ public class HideNamesFabric implements ModInitializer {
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				NameTagHider.onPlayerJoin(server, handler.getPlayer()));
+
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+				NameTagHider.onPlayerLeave(handler.getPlayer()));
+
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % TICKS_BETWEEN_CHECKS == 0) {
+				NameTagHider.update(server);
+			}
+		});
 
 		LOGGER.info("Hide Names is ready");
 	}

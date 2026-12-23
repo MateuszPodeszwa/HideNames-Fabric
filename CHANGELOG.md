@@ -8,6 +8,9 @@ Not released yet.
 - One file now works on Minecraft 26.4 to 26.4.1.
 - Names stay hidden for players who are in a team.
 - Admins can hide or show names with the new hidenames command. The choice is saved.
+- New sight mode, which shows a name only when nothing is in the way.
+- New look mode, which shows a name only when you look straight at the player.
+- New distance limit for names. It is 40 blocks at first and admins can change it.
 - Removed the old client code and the unused example code.
 - The licence in the mod file now says MIT, the same as the project.
 
