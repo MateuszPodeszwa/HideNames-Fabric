@@ -1,5 +1,6 @@
 package net.mc121.hide_names_fabric.mixin;
 
+import net.mc121.hide_names_fabric.HideNamesSettings;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.Team;
@@ -19,7 +20,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class SerializableTeamMixin {
 
 	/**
-	 * Tells players that the names in this team are never shown.
+	 * Tells players that the names in this team are never shown, unless an admin has
+	 * made all names visible.
 	 */
 	@Redirect(
 			method = "<init>(Lnet/minecraft/scoreboard/Team;)V",
@@ -28,7 +30,11 @@ public abstract class SerializableTeamMixin {
 					target = "Lnet/minecraft/scoreboard/Team;getNameTagVisibilityRule()Lnet/minecraft/scoreboard/AbstractTeam$VisibilityRule;"
 			)
 	)
-	private AbstractTeam.VisibilityRule neverShowNames(Team team) {
-		return AbstractTeam.VisibilityRule.NEVER;
+	private AbstractTeam.VisibilityRule hideTeamNames(Team team) {
+		// The hidden team also goes through here and must keep its own setting
+		if (HideNamesSettings.get().isHideAll()) {
+			return AbstractTeam.VisibilityRule.NEVER;
+		}
+		return team.getNameTagVisibilityRule();
 	}
 }

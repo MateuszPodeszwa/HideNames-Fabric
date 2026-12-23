@@ -19,6 +19,19 @@ Only the server needs this mod and Fabric API. Players can join with a normal Mi
 
 This mod does not affect compasses, maps, or other tracking-related items. **Only player name tags are removed.**
 
+## Commands
+
+All names are hidden at first. Admins can change this while the server is running. The choice is saved and stays after a restart.
+
+| Command | What it does |
+|---|---|
+| `/hidenames toggle all true` | Hides every name |
+| `/hidenames toggle all false` | Shows every name |
+| `/hidenames toggle Steve true` | Hides the name of one player |
+| `/hidenames toggle Steve false` | Shows the name of one player |
+
+Using `all` also clears the choices made for single players. A player who is in a team follows the setting for everyone until they leave the team.
+
 ---
 
 ## Mod Download Instructions

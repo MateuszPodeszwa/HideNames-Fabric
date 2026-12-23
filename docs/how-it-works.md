@@ -12,7 +12,15 @@ A player can only be in one team at a time, so these players stay in their own t
 
 When a player leaves a team, or the team is deleted, they go back to the hidden team. The code is in `ServerScoreboardMixin`.
 
+## The command
+
+`HideNamesCommand` adds `/hidenames`. Anyone who can use the Minecraft `/team` command can use it. The choices are kept by `HideNamesSettings` in `config/hide-names-fabric.json`. If this file is missing or broken, all names are hidden.
+
+After each change, `NameTagHider` sends the teams to everyone again so the names change straight away. If all names are set to visible, real teams go back to their own setting.
+
 ## Known limits
+
+- One player in a real team cannot be shown or hidden alone, because the setting belongs to the whole team.
 
 - A named mob in a real team has its name hidden too.
 - Mods that send their own team messages to players may show names again.
