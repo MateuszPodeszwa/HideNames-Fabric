@@ -23,10 +23,11 @@ gradle-app.setting
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
 
+# Build output from the IDE
+/out/
+
 #Minecraft Folder
-/run/saves/**
-/run/logs/**
-/run/crash-reports/**
+/run/
 
 # IDE specific files (add your IDE here)
 .idea/
