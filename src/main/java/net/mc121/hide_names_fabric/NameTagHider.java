@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -196,7 +197,7 @@ public final class NameTagHider {
 
 		if (realTeam != null) {
 			team.setDisplayName(realTeam.getDisplayName());
-			team.setColor(realTeam.getColor());
+			copyColour(realTeam, team);
 			team.setPlayerPrefix(realTeam.getPlayerPrefix());
 			team.setPlayerSuffix(realTeam.getPlayerSuffix());
 			team.setCollisionRule(realTeam.getCollisionRule());
@@ -208,5 +209,22 @@ public final class NameTagHider {
 		team.setSeeFriendlyInvisibles(false);
 
 		return team;
+	}
+
+	/**
+	 * Copies the colour of a team.
+	 *
+	 * <p>Minecraft 26.2 changed the type of the colour, so code made for 26.1 cannot use it
+	 * directly there. Finding the methods by name works on both.
+	 */
+	private static void copyColour(PlayerTeam from, PlayerTeam to) {
+		try {
+			Method getColour = PlayerTeam.class.getMethod("getColor");
+			Method setColour = PlayerTeam.class.getMethod("setColor", getColour.getReturnType());
+			setColour.invoke(to, getColour.invoke(from));
+		} catch (ReflectiveOperationException e) {
+			// The name is still hidden, it only loses its colour
+			HideNamesFabric.LOGGER.warn("Could not copy the colour of team {}", from.getName(), e);
+		}
 	}
 }
