@@ -1,5 +1,7 @@
 # How it works
 
+This version is for Minecraft 26.1 to 26.3 and needs Java 25.
+
 Minecraft can hide a name tag if the player is in a team that hides names. The mod uses this, so players do not need to install anything.
 
 ## Players without a team
@@ -8,7 +10,7 @@ When a player joins, the server tells every game about a hidden team and puts th
 
 ## Players in a real team
 
-A player can only be in one team at a time, so these players stay in their own team. The server tells every game that the team hides names. The setting saved on the server does not change. The code is in `SerializableTeamMixin`.
+A player can only be in one team at a time, so these players stay in their own team. The server tells every game that the team hides names. The setting saved on the server does not change. The code is in `TeamParametersMixin`.
 
 When a player leaves a team, or the team is deleted, they go back to the hidden team. The code is in `ServerScoreboardMixin`.
 

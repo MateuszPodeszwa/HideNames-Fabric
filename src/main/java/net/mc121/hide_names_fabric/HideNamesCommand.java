@@ -3,11 +3,11 @@ package net.mc121.hide_names_fabric;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 
 import java.util.Collection;
 import java.util.function.Predicate;
@@ -30,26 +30,26 @@ public final class HideNamesCommand {
 	/**
 	 * Adds the command to the server.
 	 */
-	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		// Whoever can use the team command can use this one. The way to check for
 		// admins is not the same in every Minecraft version, but this is.
-		Predicate<ServerCommandSource> isAdmin = dispatcher.getRoot().getChild("team").getRequirement();
+		Predicate<CommandSourceStack> isAdmin = dispatcher.getRoot().getChild("team").getRequirement();
 
-		dispatcher.register(CommandManager.literal("hidenames")
+		dispatcher.register(Commands.literal("hidenames")
 				.requires(isAdmin)
-				.then(CommandManager.literal("toggle")
-						.then(CommandManager.literal("all")
-								.then(CommandManager.literal("true").executes(context -> toggleAll(context, true)))
-								.then(CommandManager.literal("false").executes(context -> toggleAll(context, false))))
-						.then(CommandManager.argument("players", EntityArgumentType.players())
-								.then(CommandManager.literal("true").executes(context -> togglePlayers(context, true)))
-								.then(CommandManager.literal("false").executes(context -> togglePlayers(context, false))))));
+				.then(Commands.literal("toggle")
+						.then(Commands.literal("all")
+								.then(Commands.literal("true").executes(context -> toggleAll(context, true)))
+								.then(Commands.literal("false").executes(context -> toggleAll(context, false))))
+						.then(Commands.argument("players", EntityArgument.players())
+								.then(Commands.literal("true").executes(context -> togglePlayers(context, true)))
+								.then(Commands.literal("false").executes(context -> togglePlayers(context, false))))));
 	}
 
 	/**
 	 * Hides or shows the names of everyone.
 	 */
-	private static int toggleAll(CommandContext<ServerCommandSource> context, boolean hidden) {
+	private static int toggleAll(CommandContext<CommandSourceStack> context, boolean hidden) {
 		HideNamesSettings.get().setAll(hidden);
 		NameTagHider.refresh(context.getSource().getServer());
 
@@ -60,14 +60,14 @@ public final class HideNamesCommand {
 	/**
 	 * Hides or shows the names of the chosen players.
 	 */
-	private static int togglePlayers(CommandContext<ServerCommandSource> context, boolean hidden) throws CommandSyntaxException {
-		Collection<ServerPlayerEntity> players = EntityArgumentType.getPlayers(context, "players");
+	private static int togglePlayers(CommandContext<CommandSourceStack> context, boolean hidden) throws CommandSyntaxException {
+		Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
 
-		for (ServerPlayerEntity player : players) {
-			HideNamesSettings.get().setPlayer(player.getUuid(), hidden);
+		for (ServerPlayer player : players) {
+			HideNamesSettings.get().setPlayer(player.getUUID(), hidden);
 
-			String name = player.getNameForScoreboard();
-			if (player.getScoreboardTeam() != null) {
+			String name = player.getScoreboardName();
+			if (player.getTeam() != null) {
 				sendMessage(context, name + " is in a team, so this will only work after they leave it");
 			} else {
 				sendMessage(context, hidden ? name + " now has a hidden name" : name + " now has a visible name");
@@ -81,7 +81,7 @@ public final class HideNamesCommand {
 	/**
 	 * Replies to the person who used the command and tells the other admins.
 	 */
-	private static void sendMessage(CommandContext<ServerCommandSource> context, String message) {
-		context.getSource().sendFeedback(() -> Text.literal(message), true);
+	private static void sendMessage(CommandContext<CommandSourceStack> context, String message) {
+		context.getSource().sendSuccess(() -> Component.literal(message), true);
 	}
 }

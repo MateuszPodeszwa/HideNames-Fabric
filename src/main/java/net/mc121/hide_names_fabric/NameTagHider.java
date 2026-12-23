@@ -1,11 +1,11 @@
 package net.mc121.hide_names_fabric;
 
-import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
-import net.minecraft.scoreboard.AbstractTeam;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.Team;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
+import net.minecraft.world.scores.Team;
+import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Hides the names of players who are not in a team.
@@ -15,7 +15,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
  * world save are never changed.
  *
  * <p>Players who are in a real team are handled by
- * {@link net.mc121.hide_names_fabric.mixin.SerializableTeamMixin}.
+ * {@link net.mc121.hide_names_fabric.mixin.TeamParametersMixin}.
  *
  * @author Mateusz Podeszwa
  */
@@ -31,16 +31,16 @@ public final class NameTagHider {
 	 * @param server the server the player joined
 	 * @param newPlayer the player who joined
 	 */
-	public static void onPlayerJoin(MinecraftServer server, ServerPlayerEntity newPlayer) {
-		Team hiddenTeam = createHiddenTeam();
+	public static void onPlayerJoin(MinecraftServer server, ServerPlayer newPlayer) {
+		PlayerTeam hiddenTeam = createHiddenTeam();
 
-		for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			addIfHidden(hiddenTeam, player);
 		}
 		addIfHidden(hiddenTeam, newPlayer);
 
 		// The new player does not know about the hidden team yet, so send all of it
-		newPlayer.networkHandler.sendPacket(TeamS2CPacket.updateTeam(hiddenTeam, true));
+		newPlayer.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(hiddenTeam, true));
 
 		hideFromEveryone(server, newPlayer);
 	}
@@ -51,18 +51,18 @@ public final class NameTagHider {
 	 * @param server the server to update
 	 */
 	public static void refresh(MinecraftServer server) {
-		Team hiddenTeam = createHiddenTeam();
+		PlayerTeam hiddenTeam = createHiddenTeam();
 
-		for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			addIfHidden(hiddenTeam, player);
 		}
 
 		// Start again with a new hidden team, so players who are no longer hidden are taken out
-		server.getPlayerManager().sendToAll(TeamS2CPacket.updateRemovedTeam(hiddenTeam));
-		server.getPlayerManager().sendToAll(TeamS2CPacket.updateTeam(hiddenTeam, true));
+		server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createRemovePacket(hiddenTeam));
+		server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(hiddenTeam, true));
 
-		for (Team team : server.getScoreboard().getTeams()) {
-			server.getPlayerManager().sendToAll(TeamS2CPacket.updateTeam(team, false));
+		for (PlayerTeam team : server.getScoreboard().getPlayerTeams()) {
+			server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, false));
 		}
 	}
 
@@ -74,7 +74,7 @@ public final class NameTagHider {
 	 * @param playerName the name of the player
 	 */
 	public static void hideAgain(MinecraftServer server, String playerName) {
-		ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerName);
+		ServerPlayer player = server.getPlayerList().getPlayerByName(playerName);
 
 		if (player != null) {
 			hideFromEveryone(server, player);
@@ -84,22 +84,22 @@ public final class NameTagHider {
 	/**
 	 * Adds a player to the hidden team in the game of everyone online.
 	 */
-	private static void hideFromEveryone(MinecraftServer server, ServerPlayerEntity player) {
+	private static void hideFromEveryone(MinecraftServer server, ServerPlayer player) {
 		if (shouldBeInHiddenTeam(player)) {
-			server.getPlayerManager().sendToAll(TeamS2CPacket.changePlayerTeam(
-					createHiddenTeam(), player.getNameForScoreboard(), TeamS2CPacket.Operation.ADD));
+			server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(
+					createHiddenTeam(), player.getScoreboardName(), ClientboundSetPlayerTeamPacket.Action.ADD));
 		}
 	}
 
 	/**
 	 * Makes the hidden team. It uses its own empty scoreboard so the real one is not touched.
 	 */
-	private static Team createHiddenTeam() {
-		Team team = new Team(new Scoreboard(), HIDDEN_TEAM_NAME);
-		team.setNameTagVisibilityRule(AbstractTeam.VisibilityRule.NEVER);
+	private static PlayerTeam createHiddenTeam() {
+		PlayerTeam team = new PlayerTeam(new Scoreboard(), HIDDEN_TEAM_NAME);
+		team.setNameTagVisibility(Team.Visibility.NEVER);
 
 		// Without this, players could see each other after drinking an invisibility potion
-		team.setShowFriendlyInvisibles(false);
+		team.setSeeFriendlyInvisibles(false);
 
 		return team;
 	}
@@ -107,16 +107,16 @@ public final class NameTagHider {
 	/**
 	 * Adds a player to the hidden team if they belong there.
 	 */
-	private static void addIfHidden(Team hiddenTeam, ServerPlayerEntity player) {
+	private static void addIfHidden(PlayerTeam hiddenTeam, ServerPlayer player) {
 		if (shouldBeInHiddenTeam(player)) {
-			hiddenTeam.getPlayerList().add(player.getNameForScoreboard());
+			hiddenTeam.getPlayers().add(player.getScoreboardName());
 		}
 	}
 
 	/**
 	 * Checks if a player has a hidden name and is not in a real team.
 	 */
-	private static boolean shouldBeInHiddenTeam(ServerPlayerEntity player) {
-		return player.getScoreboardTeam() == null && HideNamesSettings.get().isHidden(player.getUuid());
+	private static boolean shouldBeInHiddenTeam(ServerPlayer player) {
+		return player.getTeam() == null && HideNamesSettings.get().isHidden(player.getUUID());
 	}
 }

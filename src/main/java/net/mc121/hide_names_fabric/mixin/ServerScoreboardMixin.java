@@ -1,8 +1,8 @@
 package net.mc121.hide_names_fabric.mixin;
 
 import net.mc121.hide_names_fabric.NameTagHider;
-import net.minecraft.scoreboard.ServerScoreboard;
-import net.minecraft.scoreboard.Team;
+import net.minecraft.server.ServerScoreboard;
+import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.server.MinecraftServer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,17 +26,17 @@ public abstract class ServerScoreboardMixin {
 	/**
 	 * Hides a player again after they leave a team.
 	 */
-	@Inject(method = "removeScoreHolderFromTeam", at = @At("TAIL"))
-	private void hidePlayerWhoLeftTeam(String playerName, Team team, CallbackInfo ci) {
+	@Inject(method = "removePlayerFromTeam", at = @At("TAIL"))
+	private void hidePlayerWhoLeftTeam(String playerName, PlayerTeam team, CallbackInfo ci) {
 		NameTagHider.hideAgain(server, playerName);
 	}
 
 	/**
 	 * Hides every member again after their team is deleted.
 	 */
-	@Inject(method = "updateRemovedTeam", at = @At("TAIL"))
-	private void hidePlayersOfDeletedTeam(Team team, CallbackInfo ci) {
-		for (String playerName : team.getPlayerList()) {
+	@Inject(method = "onTeamRemoved", at = @At("TAIL"))
+	private void hidePlayersOfDeletedTeam(PlayerTeam team, CallbackInfo ci) {
+		for (String playerName : team.getPlayers()) {
 			NameTagHider.hideAgain(server, playerName);
 		}
 	}

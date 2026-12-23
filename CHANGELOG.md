@@ -5,7 +5,7 @@
 Not released yet.
 
 - The mod now works on the server. Players no longer need to install it.
-- One file now works on Minecraft 1.21 to 1.21.11.
+- One file now works on Minecraft 26.1 to 26.3.
 - Names stay hidden for players who are in a team.
 - Admins can hide or show names with the new hidenames command. The choice is saved.
 - Removed the old client code and the unused example code.
