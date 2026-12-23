@@ -128,12 +128,18 @@ public final class NameTagHider {
 	 */
 	public static void afterTeamChange(MinecraftServer server, String playerName) {
 		// Teams are also loaded before anyone is online, and there is nothing to do then
-		if (HIDDEN_NAMES.isEmpty() || server.getPlayerManager().getPlayer(playerName) == null) {
+		if (HIDDEN_NAMES.isEmpty()) {
 			return;
 		}
 
-		// The hidden team is a copy of the old team, so make a new one
+		// The hidden team is a copy of the old team, so it has to go. This is also needed for
+		// players who are offline, or their name would show when they come back.
 		beforeLeavingTeam(server, playerName);
+
+		if (server.getPlayerManager().getPlayer(playerName) == null) {
+			return;
+		}
+
 		update(server);
 	}
 
