@@ -11,9 +11,9 @@ I still love modding, and I will definitely finish this project with all the pla
 
 ---
 
-# The <u>**Hide Names**</u> Fabric Mod (26.1 to 26.3)
+# The <u>**Hide Names**</u> Fabric Mod (26.4 to 26.4.1)
 
-The **Hide Names** is a simple Fabric mod for Minecraft 26.1 to 26.3 that removes player name tags. This allows you to enjoy games like hide-and-seek with your friends on servers or LAN without visible player tags.
+The **Hide Names** is a simple Fabric mod for Minecraft 26.4 to 26.4.1 that removes player name tags. This allows you to enjoy games like hide-and-seek with your friends on servers or LAN without visible player tags.
 
 Only the server needs this mod and Fabric API. Players can join with a normal Minecraft client. On LAN, only the player who opens the world needs the mod.
 

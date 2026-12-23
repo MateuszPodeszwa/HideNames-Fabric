@@ -1,6 +1,6 @@
 # How it works
 
-This version is for Minecraft 26.1 to 26.3 and needs Java 25.
+This version is for Minecraft 26.4 to 26.4.1 and needs Java 25.
 
 Minecraft can hide a name tag if the player is in a team that hides names. The mod uses this, so players do not need to install anything.
 
