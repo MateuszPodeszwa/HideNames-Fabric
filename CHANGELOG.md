@@ -6,7 +6,7 @@ Not released yet.
 
 - The mod now works on the server. Players no longer need to install it.
 - One file now works on Minecraft 1.21 to 1.21.11.
-- Names stay hidden for players who are in a team.
+- Players who are in a team are treated the same as everyone else.
 - Admins can hide or show names with the new hidenames command. The choice is saved.
 - New sight mode, which shows a name only when nothing is in the way.
 - New look mode, which shows a name only when you look straight at the player.

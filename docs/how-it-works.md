@@ -2,11 +2,11 @@
 
 Minecraft can hide a name tag if the player is in a team that hides names. The mod uses this, so players do not need to install anything.
 
-## Players without a team
+## Hidden teams
 
-When a player joins, the server tells their game about a hidden team and puts the other players in it. This team is never added to the real scoreboard, so nothing is saved in the world. The code is in `NameTagHider`.
+To hide a name, the server tells one player's game that the other player is in a hidden team. This team is never added to the real scoreboard, so nothing is saved in the world. The code is in `NameTagHider`.
 
-Each player gets their own version of the hidden team. This is how one player can see a name while another player cannot.
+Each game is told separately. This is how one player can see a name while another player cannot.
 
 ## Modes
 
@@ -25,9 +25,9 @@ The server checks this four times a second, so a name can appear or go away up t
 
 ## Players in a real team
 
-A player can only be in one team at a time, so these players stay in their own team. The server tells every game that the team hides names, unless the mode is normal. The setting saved on the server does not change. The code is in `SerializableTeamMixin`.
+They follow the same rules as everyone else. A player can only be in one team at a time, so while their name is hidden the other game thinks they are in a hidden copy of their team. The copy has the same colour, prefix and suffix. When the name is shown they go back to their own team, and the settings of that team decide the rest.
 
-When a player leaves a team, or the team is deleted, they go back to the hidden team. The code is in `ServerScoreboardMixin`.
+The real team is never changed. `ServerScoreboardMixin` only listens for changes, so the copies stay right.
 
 ## The locator bar
 
@@ -41,14 +41,12 @@ A normal compass never points to players, so the mod does not change it.
 
 `HideNamesCommand` adds `/hidenames`. Anyone who can use the Minecraft `/team` command can use it. The choices are kept by `HideNamesSettings` in `config/hide-names-fabric.json`. If this file is missing or broken, all names are hidden.
 
-Names change straight away after a command. In normal mode, real teams go back to their own setting.
+Names change straight away after a command.
 
 ## Known limits
 
-- One player in a real team cannot be shown or hidden alone, because the setting belongs to the whole team.
-- Players in a real team always have a hidden name in the sight and look modes. In normal mode the distance limit does not apply to them.
 - The distance limit does not change the locator bar.
-- A named mob in a real team has its name hidden too.
+- Teammates cannot see each other through an invisibility potion while their names are hidden, even if the team allows it.
 - Mods that send their own team messages to players may show names again.
 - Names in chat and in the player list are still shown.
 
