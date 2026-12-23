@@ -30,7 +30,7 @@ All names are hidden at first. Admins can change this while the server is runnin
 | `/hidenames toggle Steve true` | Hides the name of one player |
 | `/hidenames toggle Steve false` | Shows the name of one player |
 
-Using `all` also clears the choices made for single players. A player who is in a team follows the setting for everyone until they leave the team.
+Using `all` also clears the choices made for single players.
 
 ---
 

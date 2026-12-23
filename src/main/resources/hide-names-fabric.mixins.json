@@ -3,7 +3,6 @@
 	"package": "net.mc121.hide_names_fabric.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"TeamParametersMixin",
 		"ServerScoreboardMixin"
 	],
 	"injectors": {

@@ -76,7 +76,6 @@ public final class HideNamesCommand {
 	private static int setMode(CommandContext<CommandSourceStack> context, NameMode mode) {
 		HideNamesSettings.get().setMode(mode);
 		NameTagHider.update(context.getSource().getServer());
-		NameTagHider.updateRealTeams(context.getSource().getServer());
 
 		sendMessage(context, mode.getMessage());
 		return 1;
@@ -118,11 +117,7 @@ public final class HideNamesCommand {
 			HideNamesSettings.get().setPlayer(player.getUUID(), hidden);
 
 			String name = player.getScoreboardName();
-			if (player.getTeam() != null) {
-				sendMessage(context, name + " is in a team, so this will only work after they leave it");
-			} else {
-				sendMessage(context, hidden ? name + " now has a hidden name" : name + " now has a visible name");
-			}
+			sendMessage(context, hidden ? name + " now has a hidden name" : name + " now has a visible name");
 		}
 
 		NameTagHider.update(context.getSource().getServer());
